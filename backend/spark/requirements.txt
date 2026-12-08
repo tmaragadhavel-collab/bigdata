@@ -1,0 +1,8 @@
+# The Spark distribution ships its own py4j and pyspark modules, so nothing is
+# strictly required here. These pins are for running the jobs WITHOUT a Spark
+# distribution (pip-only mode):
+#
+#   uv venv --python 3.11 && uv pip install -r backend/spark/requirements.txt
+#
+# PySpark does not support Python 3.13+; use 3.9-3.12.
+pyspark==3.5.9

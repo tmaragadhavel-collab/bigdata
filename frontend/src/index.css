@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Power Grid Operations Center palette.
+ * Dark is the default (the dashboard is presented on a projector); the light
+ * theme is a toggle, applied via data-theme on <html>.
+ *
+ * Risk colours are always paired with a text label in the UI - never colour
+ * alone - so the bands stay readable for colour-blind reviewers.
+ */
+:root,
+:root[data-theme='dark'] {
+  --bg: #070b14;
+  --bg-grid: rgba(56, 189, 248, 0.055);
+  --panel: #0e1626;
+  --panel-alt: #131d31;
+  --edge: #1f2d45;
+  --edge-strong: #2d4164;
+  --ink: #e6edf7;
+  --ink-dim: #9aacc6;
+  --ink-faint: #627690;
+  --accent: #22d3ee;
+  --accent-warm: #fbbf24;
+  /* Validated severity ramp (see utils/chartTheme.ts). The naive
+     green/yellow/orange/red set failed CVD and normal-vision separation. */
+  --risk-low: #6ee7b7;
+  --risk-medium: #fde047;
+  --risk-high: #fb923c;
+  --risk-critical: #e11d48;
+  --led-glow: 0 0 6px currentColor;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f7fb;
+  --bg-grid: rgba(15, 23, 42, 0.045);
+  --panel: #ffffff;
+  --panel-alt: #eef3f9;
+  --edge: #d3dde9;
+  --edge-strong: #b3c2d4;
+  --ink: #101a2b;
+  --ink-dim: #46566e;
+  --ink-faint: #6b7d95;
+  --accent: #0e7490;
+  --accent-warm: #b45309;
+  /* Light ramp: CRITICAL is magenta because on a light surface orange and red
+     collapse to dE 0.1 under deuteranopia. See utils/chartTheme.ts. */
+  --risk-low: #047857;
+  --risk-medium: #b8860b;
+  --risk-high: #d2410c;
+  --risk-critical: #86198f;
+  --led-glow: none;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  /* Anchor jumps and programmatic scrolls ease instead of snapping. */
+  scroll-behavior: smooth;
+}
+
+/* A slim, unobtrusive scrollbar - the default Windows bar is heavy enough to
+   break the panel rhythm on every scrollable region. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--edge-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ink-faint);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle blueprint grid - the SCADA panel backdrop. */
+.blueprint-grid {
+  background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-sm border bg-panel;
+    border-color: var(--edge);
+    /* Panels settle in rather than popping, and lift a touch on hover so the
+       grid feels responsive without moving the layout. */
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+    animation: panel-in 260ms ease both;
+  }
+
+  .panel:hover {
+    border-color: var(--edge-strong);
+    box-shadow: 0 1px 14px -8px rgb(0 0 0 / 55%);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Uppercase micro-label above every panel and KPI value. */
+  .micro-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.18em];
+    color: var(--ink-faint);
+  }
+
+  .numeral {
+    @apply font-mono tabular-nums;
+  }
+
+  /* Small status LED dot. Pair with text - never colour alone. */
+  .led {
+    @apply inline-block h-2 w-2 rounded-full;
+    box-shadow: var(--led-glow);
+  }
+}
+
+/* Interactive elements ease rather than snap. Kept to colour/opacity so no
+   transition can cause a layout shift mid-interaction. */
+button,
+a,
+input,
+select,
+[role='button'] {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+/* Recharts redraws on every resize; easing the wrapper removes the flicker. */
+.recharts-surface {
+  overflow: visible;
+}
+
+/* Visible keyboard focus everywhere. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* No entrance offset either - the panel must simply be there. */
+  .panel {
+    animation: none;
+    transform: none;
+  }
+}

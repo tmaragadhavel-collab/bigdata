@@ -1,0 +1,13 @@
+# Training/inference dependencies, installed into a WSL venv.
+#
+#   uv venv --python 3.11 ~/.venvs/transformer-ml
+#   uv pip install --python ~/.venvs/transformer-ml/bin/python -r backend/ml/requirements.txt
+#
+# PySpark itself comes from the Spark distribution (SPARK_HOME/python), which
+# spark-submit puts on PYTHONPATH - it is deliberately not pinned here.
+# PySpark does not support Python 3.13+, so the venv must be 3.9-3.12.
+numpy==2.1.3
+pandas==2.2.3
+scikit-learn==1.5.2
+scipy==1.14.1
+joblib==1.4.2
